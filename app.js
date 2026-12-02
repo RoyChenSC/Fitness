@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '1.7.3';
+const VERSION = '1.7.4';
 
 /* ================= 設定與資料 ================= */
 const STORAGE_KEY = 'workout-log-v1';
