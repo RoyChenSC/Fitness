@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '1.8.0';
+const VERSION = '1.8.1';
 
 /* ================= 設定與資料 ================= */
 const STORAGE_KEY = 'workout-log-v1';
@@ -364,6 +364,23 @@ function pullupEx(M, test, onPullDay) {
 }
 
 /* ----- 重訓課表 ----- */
+// 胸每次只排 3 個動作（使用者決定，控制每週組數）：第 1 個（預設臥推）每次都做，其餘輪流 2 個，
+// 從上一次胸日做過的動作的下一個開始，例：啞鈴臥推＋上胸臥推 → 下胸臥推＋飛鳥夾胸 → …
+function chestEx(target) {
+  const list = exFor('chest');
+  if (list.length <= 3) return list;
+  const [main, ...rest] = list;
+  let start = 0;
+  const keys = Object.keys(data.entries).filter((k) => k < target).sort().reverse();
+  for (const k of keys) {
+    const prev = sessionsOf(k).find((x) => x.type === 'chest' && x.ex && x.ex.length);
+    if (!prev) continue;
+    const used = rest.map((o, i) => (prev.ex.some((x) => x.n === o.n) ? i : -1)).filter((i) => i >= 0);
+    if (used.length) start = (Math.max(...used) + 1) % rest.length;
+    break;
+  }
+  return [main, rest[start], rest[(start + 1) % rest.length]];
+}
 function recommendLift(target, s, r) {
   const W = WEEKLY;
   const ld = s.kindDays;
@@ -382,17 +399,17 @@ function recommendLift(target, s, r) {
   // 1. 部位：每天最多 1 個大肌群（胸、背、腿）＋ 1 個小肌群（肩、臂），控制單次時間
   // 本週還差比較多次的先排；一樣多時照胸 → 背 → 腿、肩 → 臂；同一部位間隔 48 小時（腿 72 小時）
   const LIFT = { chest: ['chest', 'chest'], back: ['back', 'back'], leg: ['legs', 'lower'], shoulder: ['shoulder', 'shoulder'], arm: ['arm', 'arm'] };   // [課表種類, 部位]
-  const LMIN = { chest: 60, back: 55, leg: 45, shoulder: 30, arm: 30 };
+  const LMIN = { chest: 45, back: 55, leg: 45, shoulder: 30, arm: 30 };
   const gap = (t) => W[LIFT[t][0]] - cnt(LIFT[t][0]);
   const ok = (t) => gap(t) > 0 && free([LIFT[t][1]]) && since(LIFT[t][0], t === 'leg' ? 3 : 2) && (t !== 'back' || since('pullup', 2));   // 舊的引體向上專項也算練到背
   const pick = (arr) => arr.filter(ok).sort((a, b) => gap(b) - gap(a))[0];
   const lifts = [pick(['chest', 'back', 'leg']), pick(['shoulder', 'arm'])].filter(Boolean);
   const liftRpe = s.hard || easyDay || s.deload ? 2 : 3;
   lifts.forEach((t) => {
-    items.push({ type: t, min: LMIN[t], rpe: liftRpe });
+    items.push({ type: t, min: LMIN[t], rpe: liftRpe, ...(t === 'chest' ? { ex: chestEx(target) } : {}) });
     const n = cnt(LIFT[t][0]);
     if (t === 'chest') {
-      why.push(`大胸肌：胸每週練 2 次（近 7 天 ${n} 次）`);
+      why.push(`大胸肌：胸每週練 2 次（近 7 天 ${n} 次）；每次 3 個動作：臥推＋其他動作輪流 2 個，一週 2 次全部練到`);
       why.push('上胸臥推用約 30° 上斜；超過 45° 會變成主要練到前肩');
     } else if (t === 'back') why.push(`背每週練 2 次：引體向上、下拉、T槓划船讓背更寬，也平衡胸推的姿勢（近 7 天 ${n} 次）`);
     else if (t === 'leg') why.push(`腿每週練 1 次：深蹲為主，再加大腿內外側與小腿（近 7 天 ${n} 次）`);
@@ -509,7 +526,7 @@ function renderToday() {
   const sore = new Set(e && e.sore ? e.sore : []);
   $$('#sore .chip').forEach((b) => b.classList.toggle('on', sore.has(b.dataset.p)));
   $$('#sleep .chip').forEach((b) => b.classList.toggle('on', !!e && e.sleep === +b.dataset.h));
-  $('#rhrVal').textContent = e && e.rhr ? e.rhr : '未填';
+  setNum($('#rhrVal'), e && e.rhr ? e.rhr : null);
   // 準備度：今天的狀態會用來排明天
   const rs = recentStats(addDays(curDate, 1));
   const rv = readiness(rs);
@@ -561,56 +578,39 @@ function renderTestCard(t, e) {
   if (!testOn(t)) return;
   const goal = testGoal(t);
   const best = bestTest(t);
-  $(`#${t}Val`).textContent = e && e[T.key] != null ? e[T.key] : '未填';
+  setNum($(`#${t}Val`), e && e[T.key] != null ? e[T.key] : null);
   $(`#${t}GoalLbl`).textContent = goal;
   $(`#${t}Best`).textContent = best >= 0 ? `${best} 下` : '尚未測驗';
   $(`#${t}Bar`).style.width = `${Math.min(100, Math.max(0, best) / goal * 100)}%`;
   const pt = lastTest(t, addDays(curDate, 1));
   const days = pt ? Math.round((parseKey(curDate) - parseKey(pt.k)) / 864e5) : null;
   $(`#${t}Hint`).textContent = best >= goal ? `已達成 ${goal} 下！🎉 每 2 週測一次維持`
-    : pt == null ? (t === 'pull' ? '充分暖身後，標準動作（手臂伸直、下巴過槓）做 1 組到力竭，記下次數（點數字可直接輸入）'
-      : '屈膝約 90°、雙手抱胸，起身到手肘碰大腿再躺回，計時 1 分鐘記下次數（點數字可直接輸入）')
+    : pt == null ? (t === 'pull' ? '充分暖身後，標準動作（手臂伸直、下巴過槓）做 1 組到力竭，記下次數'
+      : '屈膝約 90°、雙手抱胸，起身到手肘碰大腿再躺回，計時 1 分鐘記下次數')
     : days >= 14 ? `上次測驗是 ${days} 天前，該再測一次了` : `上次測驗：${shortDate(pt.k)}，${pt.v} 下；建議每 2 週測一次`;
 }
-// ＋／－ 調整數值：第一次按從上一次的值開始，長按不用
-// 點中間的數字 → 變成輸入框直接打數字（次數多時不用一直按 ＋）；空白或超出範圍就不改
-function numInput(el, val, lo, hi, dec, done) {
-  const inp = document.createElement('input');
-  inp.type = 'number'; inp.inputMode = dec ? 'decimal' : 'numeric'; inp.className = 'stp-in';
-  inp.min = lo; inp.max = hi; inp.step = dec ? 'any' : '1'; inp.value = val == null ? '' : val;
-  el.replaceChildren(inp);
-  inp.focus(); inp.select();
-  let fin = false;
-  const commit = (ok) => {
-    if (fin) return; fin = true;
-    const v = dec ? Math.round(+inp.value * 10) / 10 : Math.round(+inp.value);
-    done(ok && inp.value !== '' && v >= lo && v <= hi ? v : undefined);
-  };
-  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') commit(true); else if (e.key === 'Escape') commit(false); });
-  inp.addEventListener('blur', () => commit(true));
-}
-function stepper(sel, get, set, start, lo, hi, step = 1) {
-  $(sel).addEventListener('click', (ev) => {
-    if (ev.target.closest('input')) return;
-    if (ev.target.closest('b')) {
-      numInput(ev.target.closest('b'), get(), lo, hi, step < 1, (v) => { if (v !== undefined) set(v); touch(); });
-      return;
-    }
-    const b = ev.target.closest('button');
-    if (!b) return;
-    const cur = get();
-    if (b.dataset.a === 'x') set(null);
-    else set(cur == null ? start() : Math.min(hi, Math.max(lo, Math.round((cur + (b.dataset.a === '+' ? step : -step)) * 10) / 10)));
+// 數字一律用鍵盤輸入（使用者決定）：點一下跳出數字鍵盤、內容全選可直接改；打完按 Enter 或點別處就儲存
+// 清空＝刪除這個數值；超出範圍會提示並還原
+const setNum = (el, v) => { if (document.activeElement !== el) el.value = v == null ? '' : v; };
+function numField(sel, get, set, lo, hi, dec) {
+  const el = $(sel);
+  el.addEventListener('focus', () => el.select());
+  el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') el.blur(); });
+  el.addEventListener('change', () => {
+    const raw = el.value.trim();
+    const v = dec ? Math.round(+raw * 10) / 10 : Math.round(+raw);
+    if (raw !== '' && !(v >= lo && v <= hi)) { toast(`請輸入 ${lo}–${hi}`); const c = get(); el.value = c == null ? '' : c; return; }
+    set(raw === '' ? null : v);
     touch();
   });
 }
-Object.entries(TESTS).forEach(([t, T]) => stepper(`#${t}Stp`, () => { const e = data.entries[curDate]; return e && e[T.key] != null ? e[T.key] : null; }, (v) => {
+Object.entries(TESTS).forEach(([t, T]) => numField(`#${t}Val`, () => { const e = data.entries[curDate]; return e && e[T.key] != null ? e[T.key] : null; }, (v) => {
   const e = ensureEntry();
   if (v == null) { delete e[T.key]; return; }
   const prev = Math.max(-1, ...Object.entries(data.entries).filter(([k]) => k !== curDate).map(([, x]) => (x[T.key] != null ? x[T.key] : -1)));
   e[T.key] = v;
   if (v > prev && prev >= 0) toast(`新紀錄！${v} 下 💪`);
-}, () => { const pt = lastTest(t, curDate); return pt ? pt.v : 0; }, 0, T.max));
+}, 0, T.max));
 
 $('#feels').addEventListener('click', (ev) => {
   const b = ev.target.closest('.feel');
@@ -628,10 +628,10 @@ $('#sleep').addEventListener('click', (ev) => {
   if (e.sleep === +b.dataset.h) delete e.sleep; else e.sleep = +b.dataset.h;
   touch();
 });
-stepper('#rhrStp', () => { const e = data.entries[curDate]; return e && e.rhr ? e.rhr : null; }, (v) => {
+numField('#rhrVal', () => { const e = data.entries[curDate]; return e && e.rhr ? e.rhr : null; }, (v) => {
   const e = ensureEntry();
   if (v == null) delete e.rhr; else e.rhr = v;
-}, () => { const k = Object.keys(data.entries).filter((x) => x < curDate && data.entries[x].rhr).sort().pop(); return k ? data.entries[k].rhr : 60; }, 30, 120);
+}, 30, 120);
 $('#sore').addEventListener('click', (ev) => {
   const b = ev.target.closest('.chip');
   if (!b) return;
@@ -715,7 +715,7 @@ function exSummary(ex) {
 function planEx(type) {
   const p = recommend(curDate);
   const it = p.items.find((i) => i.type === type);
-  return it ? { ex: it.ex || exFor(type), min: it.min } : { ex: exFor(type), min: null };
+  return it ? { ex: it.ex || exFor(type), min: it.min } : { ex: type === 'chest' ? chestEx(curDate) : exFor(type), min: null };
 }
 
 function openSheet(s) {
@@ -742,8 +742,8 @@ function renderEx() {
   $('#exList').innerHTML = ex.map((o, i) => `<div class="exr" data-i="${i}">
     <div class="exr-top"><b>${esc(o.n)}</b>${o.up ? '<span class="up">⬆ 加重</span>' : ''}<span class="rt">${o.sets}×${esc(o.reps)} · ⏱ ${esc(o.rest)}</span><button class="exr-del" data-del="1" aria-label="移除這個動作">×</button></div>
     <div class="exr-ctl">
-      ${o.load ? `<span class="stp"><button data-a="w-">−</button><b data-k="w">${o.w ? o.w + ' kg' : '徒手'}</b><button data-a="w+">＋</button></span>` : ''}
-      <span class="stp"><button data-a="r-">−</button><b data-k="r">${o.r} ${/秒/.test(o.reps) ? '秒' : '下'}</b><button data-a="r+">＋</button></span>
+      ${o.load ? `<label class="nf"><input class="num-in" data-k="w" type="number" inputmode="decimal" step="any" min="0" max="500" value="${o.w || ''}" placeholder="徒手" aria-label="重量"><span>kg</span></label>` : ''}
+      <label class="nf"><input class="num-in" data-k="r" type="number" inputmode="numeric" min="0" max="200" value="${o.r}" aria-label="次數"><span>${/秒/.test(o.reps) ? '秒' : '下'}</span></label>
       <span class="sets">${Array.from({ length: o.sets }, (_, k) => `<button class="set${k < (o.done || 0) ? ' on' : ''}" data-s="${k}">${k + 1}</button>`).join('')}</span>
     </div></div>`).join('');
 }
@@ -793,29 +793,28 @@ $('#exAdd').addEventListener('click', () => { addEx($('#exNew').value); $('#exNe
 $('#exNew').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); addEx($('#exNew').value); $('#exNew').value = ''; } });
 const closeSheet = () => { $('#sheet').hidden = true; editing = null; };
 $('#typeGrid').addEventListener('click', (ev) => { const b = ev.target.closest('.type'); if (b && b.dataset.t !== editing.type) { editing.type = b.dataset.t; prepEx(true); renderSheet(); } });
+// 重量、次數：打字時直接更新（不重畫，游標才不會跑掉）；空白當 0，超出範圍不收
+$('#exList').addEventListener('input', (ev) => {
+  const inp = ev.target.closest('.num-in');
+  if (!inp) return;
+  const row = inp.closest('.exr');
+  const o = editing.ex[+row.dataset.i];
+  const k = inp.dataset.k;
+  const v = k === 'w' ? Math.round(+inp.value * 10) / 10 : Math.round(+inp.value);
+  if (!(v >= 0 && v <= (k === 'w' ? 500 : 200))) return;
+  o[k] = v;
+  if (k === 'w' && o.up) { delete o.up; const u = row.querySelector('.up'); if (u) u.remove(); }
+});
+$('#exList').addEventListener('focusin', (ev) => { if (ev.target.classList.contains('num-in')) ev.target.select(); });
+$('#exList').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.classList.contains('num-in')) ev.target.blur(); });
 $('#exList').addEventListener('click', (ev) => {
   const row = ev.target.closest('.exr');
   if (!row || ev.target.closest('input')) return;
   const o = editing.ex[+row.dataset.i];
-  const nb = ev.target.closest('b[data-k]');
-  if (nb) {
-    const k = nb.dataset.k;
-    numInput(nb, o[k], 0, k === 'w' ? 500 : 200, k === 'w', (v) => {
-      if (v !== undefined) { o[k] = v; if (k === 'w') delete o.up; }
-      renderEx();
-    });
-    return;
-  }
   if (ev.target.closest('[data-del]')) { removeEx(+row.dataset.i); return; }
   const b = ev.target.closest('button');
   if (!b) return;
-  const a = b.dataset.a;
-  if (a === 'w+') o.w = Math.round((o.w + wStep(o.w)) * 10) / 10;
-  else if (a === 'w-') o.w = Math.max(0, Math.round((o.w - wStep(o.w - 0.01)) * 10) / 10);
-  else if (a === 'r+') o.r = Math.min(200, o.r + 1);
-  else if (a === 'r-') o.r = Math.max(0, o.r - 1);
-  else if (b.dataset.s != null) { const k = +b.dataset.s; o.done = (o.done || 0) === k + 1 ? k : k + 1; }   // 點第幾組＝完成到第幾組；再點一次取消
-  if (a === 'w+' || a === 'w-') delete o.up;
+  if (b.dataset.s != null) { const k = +b.dataset.s; o.done = (o.done || 0) === k + 1 ? k : k + 1; }   // 點第幾組＝完成到第幾組；再點一次取消
   renderEx();
 });
 $('#rpeSeg').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) { editing.rpe = +b.dataset.v; renderSheet(); } });

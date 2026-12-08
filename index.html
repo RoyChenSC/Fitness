@@ -49,7 +49,7 @@
       <div class="kv"><span class="k">痠痛</span><div class="chips sm" id="sore"></div></div>
       <div class="kv"><span class="k">睡眠</span><div class="chips sm" id="sleep"></div></div>
       <div class="kv"><span class="k">安靜心跳</span>
-        <span class="stp" id="rhrStp"><button data-a="-" aria-label="減少">−</button><b id="rhrVal">未填</b><button data-a="+" aria-label="增加">＋</button></span>
+        <input class="num-in" id="rhrVal" type="number" inputmode="numeric" min="30" max="120" placeholder="未填" aria-label="安靜心跳">
         <span class="unit">下／分<span class="opt"> · 選填</span></span></div>
     </div>
 
@@ -63,7 +63,7 @@
       <div class="card-title">引體向上 <span class="pull-best">最佳 <b id="pullBest"></b>／目標 <span id="pullGoalLbl"></span> 下</span></div>
       <div class="bar pull-bar"><i id="pullBar" style="--c:var(--c-strength)"></i></div>
       <div class="kv"><span class="k">今天測驗</span>
-        <span class="stp" id="pullStp"><button data-a="-" aria-label="減少">−</button><b id="pullVal">未填</b><button data-a="+" aria-label="增加">＋</button></span>
+        <input class="num-in" id="pullVal" type="number" inputmode="numeric" min="0" max="100" placeholder="未填" aria-label="引體向上次數">
         <span class="unit">下</span></div>
       <div class="hint" id="pullHint"></div>
     </div>
@@ -72,7 +72,7 @@
       <div class="card-title">仰臥起坐 <small class="sub">1 分鐘</small> <span class="pull-best">最佳 <b id="situpBest"></b>／目標 <span id="situpGoalLbl"></span> 下</span></div>
       <div class="bar pull-bar"><i id="situpBar" style="--c:var(--c-strength)"></i></div>
       <div class="kv"><span class="k">今天測驗</span>
-        <span class="stp" id="situpStp"><button data-a="-" aria-label="減少">−</button><b id="situpVal">未填</b><button data-a="+" aria-label="增加">＋</button></span>
+        <input class="num-in" id="situpVal" type="number" inputmode="numeric" min="0" max="150" placeholder="未填" aria-label="仰臥起坐次數">
         <span class="unit">下</span></div>
       <div class="hint" id="situpHint"></div>
     </div>
@@ -190,6 +190,7 @@
       <summary><h3>🦾 大胸肌、寬肩</h3></summary>
       <ul>
         <li>每個肌群每週約 <b>10–20 組</b>，分 <b>2 次</b>練，效果比 1 次好</li>
+        <li>胸每次 <b>3 個動作</b>：臥推每次都做，其餘 4 個（啞鈴臥推、上胸臥推、下胸臥推、飛鳥夾胸）輪流各做 2 個，一週 2 次全部練到，每週約 24 組</li>
         <li>上胸臥推：上斜約 <b>30°</b> 最好；超過 45° 會變成主要練到前肩</li>
         <li>肩膀看起來寬，主要靠<b>側三角肌</b> → 肩部側舉機要做足量</li>
         <li>背（引體向上、下拉、T槓划船）讓上半身更寬，也能避免圓肩</li>

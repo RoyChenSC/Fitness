@@ -333,10 +333,6 @@ main {
 .kv .unit { font-size: 12px; color: var(--muted); }
 .chips.sm { gap: 6px; }
 .chips.sm .chip { padding: 5px 11px; font-size: 13px; }
-.stp { display: inline-flex; align-items: center; background: var(--surface-2); border-radius: 999px; }
-.stp button { width: 34px; height: 32px; font-size: 18px; color: var(--accent); }
-.stp button:active { transform: scale(.9); }
-.stp b { min-width: 44px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
 .pull-row, .rhr-row { display: none; }
 /* 建議卡片 */
 .plan-item .pbody { flex-basis: 100%; margin-top: 6px; padding-top: 8px; border-top: .5px solid var(--line); }
@@ -359,7 +355,6 @@ main {
 .exr-top .rt { margin-left: auto; }
 .exr .up { font-size: 11px; font-weight: 700; color: var(--c-flex); }
 .exr-ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.exr .stp b { min-width: 58px; }
 .sets { display: flex; gap: 5px; margin-left: auto; }
 .set { width: 30px; height: 30px; border-radius: 50%; font-size: 12px; font-weight: 700; color: var(--muted);
   box-shadow: inset 0 0 0 1.5px var(--line); }
@@ -380,9 +375,6 @@ details.card.g[open] > summary { margin-bottom: 10px; }
   .chips.sm { gap: 4px; }
   .chips.sm .chip { padding: 4px 8px; font-size: 12px; }
   .kv .unit .opt { display: none; }
-  .stp button { width: 30px; }
-  .stp b { min-width: 40px; }
-  .exr .stp b { min-width: 52px; }
   .plan-mini .txt b { font-size: 14px; }
 }
 
@@ -399,11 +391,6 @@ details.card.g[open] > summary { margin-bottom: 10px; }
 .sw:checked::after { transform: translateX(20px); }
 
 /* ---------- v1.6.1：點數字直接輸入 ---------- */
-.stp b { cursor: text; text-decoration: underline dotted var(--muted); text-underline-offset: 4px; }
-.stp-in { width: 52px; height: 28px; margin: 0 2px; padding: 0; border: 0; border-radius: 8px; text-align: center;
-  font: inherit; font-size: 16px; font-weight: 700; color: var(--text); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--accent); outline: none;
-  -moz-appearance: textfield; }
-.stp-in::-webkit-outer-spin-button, .stp-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
 /* ---------- v1.7 ---------- */
 .icon-btn:disabled { opacity: .3; }
@@ -425,3 +412,12 @@ details.card.g[open] > summary { margin-bottom: 10px; }
 
 /* ---------- v1.8：只記重訓；舊項目按鈕預設隱藏 ---------- */
 .types .type[hidden] { display: none; }
+
+/* 數字一律用鍵盤輸入（v1.8.1）：字級 16px，iPhone 點了不會放大畫面 */
+.num-in { width: 72px; height: 36px; padding: 0 6px; border: 0; border-radius: 10px; text-align: center;
+  font: inherit; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text);
+  background: var(--surface-2); outline: none; -moz-appearance: textfield; }
+.num-in:focus { box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--surface); }
+.num-in::placeholder { color: var(--muted); font-weight: 500; }
+.num-in::-webkit-outer-spin-button, .num-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.nf { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
