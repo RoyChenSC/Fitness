@@ -421,3 +421,8 @@ details.card.g[open] > summary { margin-bottom: 10px; }
 .num-in::placeholder { color: var(--muted); font-weight: 500; }
 .num-in::-webkit-outer-spin-button, .num-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .nf { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+
+/* v1.8.2：胸這次沒排到的動作，點一下加入 */
+.ex-more { align-items: center; margin: 2px 0 10px; }
+.ex-more[hidden] { display: none; }
+.ex-more-k { font-size: 12px; color: var(--muted); margin-right: 2px; }

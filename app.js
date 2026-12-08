@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '1.8.1';
+const VERSION = '1.8.2';
 
 /* ================= 設定與資料 ================= */
 const STORAGE_KEY = 'workout-log-v1';
@@ -746,7 +746,20 @@ function renderEx() {
       <label class="nf"><input class="num-in" data-k="r" type="number" inputmode="numeric" min="0" max="200" value="${o.r}" aria-label="次數"><span>${/秒/.test(o.reps) ? '秒' : '下'}</span></label>
       <span class="sets">${Array.from({ length: o.sets }, (_, k) => `<button class="set${k < (o.done || 0) ? ' on' : ''}" data-s="${k}">${k + 1}</button>`).join('')}</span>
     </div></div>`).join('');
+  // 胸每次只排 3 個動作：其餘的列在下面，想做再點一下加入（只加這次，不改之後的輪流）
+  const more = editing.type === 'chest' ? exFor('chest').filter((o) => !ex.some((x) => x.n === o.n)) : [];
+  $('#exMore').hidden = !more.length;
+  $('#exMore').innerHTML = more.length ? `<span class="ex-more-k">這次沒排到</span>${more.map((o) => `<button class="chip" data-more="${esc(o.n)}">＋ ${esc(o.n)}</button>`).join('')}` : '';
 }
+$('#exMore').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-more]');
+  if (!b) return;
+  const o = exFor(editing.type).find((x) => x.n === b.dataset.more);
+  if (!o || editing.ex.some((x) => x.n === o.n)) return;
+  editing.ex.push(fillEx([o])[0]);
+  renderEx();
+  toast(`已加入「${o.n}」`);
+});
 function renderSheet() {
   renderEx();
   $$('#typeGrid .type').forEach((b) => {
