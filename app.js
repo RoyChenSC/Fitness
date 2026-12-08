@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '1.8.2';
+const VERSION = '1.8.3';
 
 /* ================= 設定與資料 ================= */
 const STORAGE_KEY = 'workout-log-v1';
@@ -58,9 +58,9 @@ const FEELS = [
   { v: 4, emoji: '😊', label: '不錯' },
   { v: 5, emoji: '🤩', label: '精神好' },
 ];
-// 每個部位每週練幾次（使用者指定：胸、背、肩各 2 次，臂、腿各 1 次）；腹肌 3 次
+// 每個部位每週練幾次（使用者指定：胸、背、肩各 2 次，腿 1 次；臂 v1.8.3 起 2 次）；腹肌 3 次
 // 最多連續練幾天就排休息
-const WEEKLY = { chest: 2, back: 2, shoulder: 2, arm: 1, legs: 1, core: 3 };
+const WEEKLY = { chest: 2, back: 2, shoulder: 2, arm: 2, legs: 1, core: 3 };
 const MAX_STREAK = 6;
 // 重訓動作庫：sets 組數、reps 次數、rest 組間休息、load 是否記重量（0 = 徒手）
 // 組間休息：大重量複合動作 2–3 分、其他複合 90–120 秒、單關節 60–90 秒、腹肌 45–60 秒
@@ -71,7 +71,7 @@ const EX = {
     X('下胸臥推', 4, '8–12', '90–120 秒'), X('飛鳥夾胸', 4, '12–15', '60–90 秒')],
   back: [X('引體向上', 4, '5–10', '2 分', false), X('滑輪下拉', 4, '8–12', '90–120 秒'), X('背部下拉', 4, '8–12', '90–120 秒'),
     X('T槓划船', 4, '8–12', '90–120 秒')],
-  shoulder: [X('肩部推舉機', 4, '8–12', '90–120 秒'), X('肩部側舉機', 4, '12–20', '60–90 秒')],
+  shoulder: [X('肩部推舉機', 4, '8–12', '90–120 秒'), X('肩部側舉機', 4, '12–20', '60–90 秒'), X('後三角機（反向飛鳥）', 4, '12–20', '60–90 秒')],
   arm: [X('二頭肌訓練', 4, '10–15', '60–90 秒'), X('三頭肌訓練', 4, '10–15', '60–90 秒')],
   leg: [X('深蹲', 4, '4–6', '3 分'), X('大腿內外側', 4, '12–15', '60–90 秒'), X('小腿訓練', 4, '12–15', '60 秒')],
   // 以下是 v1.7 以前的項目，只供編輯舊紀錄
@@ -89,7 +89,7 @@ const EX = {
 const W0 = { 臥推: 40, '上斜 30° 啞鈴臥推': 14, 坐姿啞鈴肩推: 12, 側平舉: 6, 繩索飛鳥: 10, 過頭繩索三頭伸展: 15, 滑輪下拉: 40, 單臂啞鈴划船: 20,
   臉拉: 15, 啞鈴彎舉: 10, 上斜啞鈴彎舉: 8, 深蹲: 50, 羅馬尼亞硬舉: 50, 保加利亞分腿蹲: 10, 站姿提踵: 40, 負重繩索捲腹: 30, 槓鈴划船: 40, 負重引體向上: 5,
   啞鈴臥推: 14, 上胸臥推: 30, 下胸臥推: 30, 飛鳥夾胸: 25, 背部下拉: 40, T槓划船: 30, 肩部推舉機: 20, 肩部側舉機: 15,
-  二頭肌訓練: 10, 三頭肌訓練: 15, 大腿內外側: 30, 小腿訓練: 40 };
+  二頭肌訓練: 10, 三頭肌訓練: 15, 大腿內外側: 30, 小腿訓練: 40, '後三角機（反向飛鳥）': 15 };
 // 動作清單：預設動作庫＋使用者自訂（data.exMod[type] = { add: [新增的動作名稱], del: [移除的預設動作] }）
 const EX_NEW = (n) => X(n, 4, '8–12', '60–90 秒');
 const exFor = (type) => {
@@ -364,22 +364,26 @@ function pullupEx(M, test, onPullDay) {
 }
 
 /* ----- 重訓課表 ----- */
-// 胸每次只排 3 個動作（使用者決定，控制每週組數）：第 1 個（預設臥推）每次都做，其餘輪流 2 個，
-// 從上一次胸日做過的動作的下一個開始，例：啞鈴臥推＋上胸臥推 → 下胸臥推＋飛鳥夾胸 → …
-function chestEx(target) {
-  const list = exFor('chest');
-  if (list.length <= 3) return list;
+// 胸、背每次只排 3 個動作（使用者決定，控制每週組數）：第 1 個（胸＝臥推、背＝引體向上）每次都做，其餘輪流 2 個，
+// 從上一次做過的動作的下一個開始，例：胸 啞鈴臥推＋上胸臥推 → 下胸臥推＋飛鳥夾胸 → …；背 滑輪下拉＋背部下拉 → T槓划船＋滑輪下拉 → 背部下拉＋T槓划船
+const ROTATE = { chest: 2, back: 2 };
+function rotateEx(type, target) {
+  const list = exFor(type);
+  const n = ROTATE[type];
+  if (!n || list.length <= n + 1) return list;
   const [main, ...rest] = list;
   let start = 0;
   const keys = Object.keys(data.entries).filter((k) => k < target).sort().reverse();
   for (const k of keys) {
-    const prev = sessionsOf(k).find((x) => x.type === 'chest' && x.ex && x.ex.length);
+    const prev = sessionsOf(k).find((x) => x.type === type && x.ex && x.ex.length);
     if (!prev) continue;
-    const used = rest.map((o, i) => (prev.ex.some((x) => x.n === o.n) ? i : -1)).filter((i) => i >= 0);
-    if (used.length) start = (Math.max(...used) + 1) % rest.length;
+    const used = new Set(rest.map((o, i) => (prev.ex.some((x) => x.n === o.n) ? i : -1)).filter((i) => i >= 0));
+    // 上次排到的最後一個（它的下一個沒做過）→ 這次從它的下一個開始
+    const end = [...used].find((i) => !used.has((i + 1) % rest.length));
+    if (end != null) start = (end + 1) % rest.length;
     break;
   }
-  return [main, rest[start], rest[(start + 1) % rest.length]];
+  return [main, ...Array.from({ length: n }, (_, i) => rest[(start + i) % rest.length])];
 }
 function recommendLift(target, s, r) {
   const W = WEEKLY;
@@ -399,22 +403,22 @@ function recommendLift(target, s, r) {
   // 1. 部位：每天最多 1 個大肌群（胸、背、腿）＋ 1 個小肌群（肩、臂），控制單次時間
   // 本週還差比較多次的先排；一樣多時照胸 → 背 → 腿、肩 → 臂；同一部位間隔 48 小時（腿 72 小時）
   const LIFT = { chest: ['chest', 'chest'], back: ['back', 'back'], leg: ['legs', 'lower'], shoulder: ['shoulder', 'shoulder'], arm: ['arm', 'arm'] };   // [課表種類, 部位]
-  const LMIN = { chest: 45, back: 55, leg: 45, shoulder: 30, arm: 30 };
+  const LMIN = { chest: 45, back: 45, leg: 45, shoulder: 40, arm: 30 };
   const gap = (t) => W[LIFT[t][0]] - cnt(LIFT[t][0]);
   const ok = (t) => gap(t) > 0 && free([LIFT[t][1]]) && since(LIFT[t][0], t === 'leg' ? 3 : 2) && (t !== 'back' || since('pullup', 2));   // 舊的引體向上專項也算練到背
   const pick = (arr) => arr.filter(ok).sort((a, b) => gap(b) - gap(a))[0];
   const lifts = [pick(['chest', 'back', 'leg']), pick(['shoulder', 'arm'])].filter(Boolean);
   const liftRpe = s.hard || easyDay || s.deload ? 2 : 3;
   lifts.forEach((t) => {
-    items.push({ type: t, min: LMIN[t], rpe: liftRpe, ...(t === 'chest' ? { ex: chestEx(target) } : {}) });
+    items.push({ type: t, min: LMIN[t], rpe: liftRpe, ...(ROTATE[t] ? { ex: rotateEx(t, target) } : {}) });
     const n = cnt(LIFT[t][0]);
     if (t === 'chest') {
       why.push(`大胸肌：胸每週練 2 次（近 7 天 ${n} 次）；每次 3 個動作：臥推＋其他動作輪流 2 個，一週 2 次全部練到`);
       why.push('上胸臥推用約 30° 上斜；超過 45° 會變成主要練到前肩');
-    } else if (t === 'back') why.push(`背每週練 2 次：引體向上、下拉、T槓划船讓背更寬，也平衡胸推的姿勢（近 7 天 ${n} 次）`);
+    } else if (t === 'back') why.push(`背每週練 2 次（近 7 天 ${n} 次）；每次 3 個動作：引體向上＋其他動作輪流 2 個，讓背更寬，也平衡胸推的姿勢`);
     else if (t === 'leg') why.push(`腿每週練 1 次：深蹲為主，再加大腿內外側與小腿（近 7 天 ${n} 次）`);
-    else if (t === 'shoulder') why.push(`寬肩：肩每週練 2 次，肩膀寬度主要靠側三角肌，側舉機要做足量（近 7 天 ${n} 次）`);
-    else if (t === 'arm') why.push(`臂每週練 1 次：二頭、三頭直接訓練；胸、背、肩的動作也會練到手臂（近 7 天 ${n} 次）`);
+    else if (t === 'shoulder') why.push(`寬肩：肩每週練 2 次，肩膀寬度主要靠側三角肌，側舉機要做足量；後三角機讓肩膀更寬、也避免圓肩（近 7 天 ${n} 次）`);
+    else if (t === 'arm') why.push(`臂每週練 2 次：二頭、三頭直接訓練，每週各約 8 組；胸、背、肩的動作也會練到手臂（近 7 天 ${n} 次）`);
   });
   if (s.hard && lifts.length) why.push('前一天比較吃力，強度先放中等');
 
@@ -424,7 +428,7 @@ function recommendLift(target, s, r) {
   if (backItem && testOn('pull')) {   // 未列入目標時，背日照一般動作
     const goal = testGoal('pull');
     const { M, due } = dueOf('pull');
-    backItem.ex = [...pullupEx(M, due, true), ...exFor('back').filter((o) => o.n !== '引體向上')];
+    backItem.ex = [...pullupEx(M, due, true), ...backItem.ex.filter((o) => o.n !== '引體向上')];
     why.push(M == null ? `引體向上 ${goal} 下：先測一次最大次數，課表才能依程度安排`
       : M >= goal ? `引體向上已達 ${goal} 下目標，維持即可` : `引體向上 ${goal} 下：目前 ${M} 下，還差 ${goal - M} 下；背日先練引體向上`);
     if (M != null && M < goal) why.push(M === 0 ? '還拉不起來時，離心引體（慢慢放下）比彈力帶輔助更有效' : '多組、不力竭的次數累積，比每次拚到力竭更能增加最大次數');
@@ -715,7 +719,7 @@ function exSummary(ex) {
 function planEx(type) {
   const p = recommend(curDate);
   const it = p.items.find((i) => i.type === type);
-  return it ? { ex: it.ex || exFor(type), min: it.min } : { ex: type === 'chest' ? chestEx(curDate) : exFor(type), min: null };
+  return it ? { ex: it.ex || exFor(type), min: it.min } : { ex: rotateEx(type, curDate), min: null };
 }
 
 function openSheet(s) {
@@ -746,8 +750,8 @@ function renderEx() {
       <label class="nf"><input class="num-in" data-k="r" type="number" inputmode="numeric" min="0" max="200" value="${o.r}" aria-label="次數"><span>${/秒/.test(o.reps) ? '秒' : '下'}</span></label>
       <span class="sets">${Array.from({ length: o.sets }, (_, k) => `<button class="set${k < (o.done || 0) ? ' on' : ''}" data-s="${k}">${k + 1}</button>`).join('')}</span>
     </div></div>`).join('');
-  // 胸每次只排 3 個動作：其餘的列在下面，想做再點一下加入（只加這次，不改之後的輪流）
-  const more = editing.type === 'chest' ? exFor('chest').filter((o) => !ex.some((x) => x.n === o.n)) : [];
+  // 胸、背每次只排 3 個動作：其餘的列在下面，想做再點一下加入（只加這次，不改之後的輪流）
+  const more = ROTATE[editing.type] ? exFor(editing.type).slice(1).filter((o) => !ex.some((x) => x.n === o.n)) : [];
   $('#exMore').hidden = !more.length;
   $('#exMore').innerHTML = more.length ? `<span class="ex-more-k">這次沒排到</span>${more.map((o) => `<button class="chip" data-more="${esc(o.n)}">＋ ${esc(o.n)}</button>`).join('')}` : '';
 }
@@ -991,6 +995,8 @@ function renderSettings() {
       <button class="text-btn" data-reset="${t}">還原預設</button></div>`).join('')
     : '<div class="hint">在「新增重訓」的動作清單裡按 × 移除、或在下方輸入名稱新增動作，之後同一個部位的課表都會記住</div>';
   $$('#daysSeg button').forEach((b) => b.classList.toggle('on', +b.dataset.d === data.days));
+  $('#daysHint').textContent = data.days >= 5 ? '達到天數後，建議會排休息'
+    : `這份課表每週約需 5 天；練 ${data.days} 天時，部分部位會排不到（先排本週還差最多次的部位）`;
   const n = Object.keys(data.entries).filter(isActive).length;
   $('#statsLine').textContent = `共 ${n} 天重訓紀錄 · 版本 ${VERSION}`;
   const lb = lastBackup();
