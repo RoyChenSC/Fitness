@@ -76,8 +76,6 @@ main {
 .icon-btn:active { background: var(--surface-2); }
 .icon-btn svg { width: 22px; height: 22px; stroke-width: 2.2; }
 .empty { text-align: center; color: var(--muted); padding: 18px 10px; font-size: 14px; }
-.legend { display: flex; gap: 14px; justify-content: center; font-size: 12px; color: var(--muted); margin-top: 10px; flex-wrap: wrap; }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
 
 /* ---------- 今天 ---------- */
 .day-head { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 14px; }
@@ -260,10 +258,6 @@ main {
 
 /* ---------- v1.1：動作內容、公里數、指南 ---------- */
 .plan-item.has-det { flex-wrap: wrap; }
-.plan-item .det { flex-basis: 100%; margin: 6px 0 2px; padding: 8px 0 0 16px; border-top: .5px solid var(--line); font-size: 13px; color: var(--muted); line-height: 1.75; }
-.km-row { margin-top: 12px; }
-.km-row[hidden] { display: none; }
-.km-row .ex-input { width: 96px; }
 #goalSeg { margin-bottom: 0; }
 .goal-row b, .hint b { color: var(--text); }
 .guide h3 { font-size: 17px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
@@ -351,7 +345,6 @@ main {
 .ext .n { color: var(--text); }
 .ext .sr { font-weight: 700; font-variant-numeric: tabular-nums; }
 .ext .rt, .exr .rt { color: var(--muted); font-size: 12px; white-space: nowrap; }
-.plan-item .det { margin: 0; padding: 0 0 0 16px; border: 0; }
 .plan-why-d { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .plan-why-d summary { cursor: pointer; padding: 4px 2px; font-weight: 600; color: var(--accent); list-style: none; }
 .plan-why-d summary::-webkit-details-marker { display: none; }
@@ -412,27 +405,8 @@ details.card.g[open] > summary { margin-bottom: 10px; }
   -moz-appearance: textfield; }
 .stp-in::-webkit-outer-spin-button, .stp-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
-/* ---------- v1.7：進步圖、每週回顧、目標配速 ---------- */
-.chart .pline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.chart .pdot { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
-#progSeg { margin: 4px 0 10px; }
-#progSeg .chip.on { background: var(--accent); color: #fff; }
-.rv-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.rv-nav { display: inline-flex; align-items: center; gap: 2px; font-weight: 500; letter-spacing: 0; font-size: 12px; color: var(--muted); }
-.icon-btn.sm { width: 30px; height: 30px; }
-.icon-btn.sm svg { width: 18px; height: 18px; }
+/* ---------- v1.7 ---------- */
 .icon-btn:disabled { opacity: .3; }
-.rv-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: .5px solid var(--line); font-size: 14px; }
-.rv-row:last-of-type { border-bottom: 0; }
-.rv-row .k { color: var(--muted); flex: none; }
-.rv-row .v { text-align: right; font-variant-numeric: tabular-nums; }
-.rv-row small { margin-left: 6px; font-size: 11px; }
-.rv-row small.up { color: var(--accent); }
-.rv-row small.down { color: var(--muted); }
-.rv-pr { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); font-size: 13px; }
-.rv-tips { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); line-height: 1.6; }
-.ex-input.goal-t { width: 64px; }
-#goalClear[hidden] { display: none; }
 
 /* ---------- v1.7.1：自訂動作清單 ---------- */
 .exr-del { width: 26px; height: 26px; margin: -4px -4px 0 2px; flex: none; border-radius: 50%; color: var(--muted); font-size: 18px; line-height: 1; align-self: center; }
@@ -448,3 +422,6 @@ details.card.g[open] > summary { margin-bottom: 10px; }
 .ver-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 8px; }
 .ver-row .note-text { margin: 0; }
 .dev-card { width: 56px; height: 56px; flex: none; border-radius: 14px; object-fit: contain; box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+
+/* ---------- v1.8：只記重訓；舊項目按鈕預設隱藏 ---------- */
+.types .type[hidden] { display: none; }

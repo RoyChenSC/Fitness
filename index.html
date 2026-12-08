@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>運動日記</title>
-<meta name="description" content="記錄每天的運動，並建議明天做什麼">
+<meta name="description" content="記錄每天的重訓，並建議明天練什麼">
 <meta name="theme-color" content="#E9F6F0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -53,21 +53,10 @@
         <span class="unit">下／分<span class="opt"> · 選填</span></span></div>
     </div>
 
-    <div class="card" id="bodyCard">
-      <div class="card-title">體重・腰圍 <small class="sub">選填</small></div>
-      <div class="kv"><span class="k">體重</span>
-        <span class="stp" id="weightStp"><button data-a="-" aria-label="減少">−</button><b id="weightVal">未填</b><button data-a="+" aria-label="增加">＋</button></span>
-        <span class="unit">kg</span></div>
-      <div class="kv"><span class="k">腰圍</span>
-        <span class="stp" id="waistStp"><button data-a="-" aria-label="減少">−</button><b id="waistVal">未填</b><button data-a="+" aria-label="增加">＋</button></span>
-        <span class="unit">cm</span></div>
-      <div class="hint" id="bodyHint"></div>
-    </div>
-
     <div class="card">
       <div class="card-title" id="sessTitle">今天做了什麼</div>
       <div id="sessions"></div>
-      <button class="add-btn" id="addSession">＋ 新增運動</button>
+      <button class="add-btn" id="addSession">＋ 新增重訓</button>
     </div>
 
     <div class="card" id="pullCard">
@@ -111,7 +100,6 @@
         </button>
       </div>
       <div class="cal-grid" id="calGrid"></div>
-      <div class="legend" id="calLegend"></div>
     </div>
     <div class="section-title" id="monthSum"></div>
     <div id="monthList"></div>
@@ -127,22 +115,8 @@
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="card chart">
-      <div class="card-title">每天運動時間（分鐘）</div>
+      <div class="card-title">每天重訓時間（分鐘）</div>
       <div id="chart"></div>
-      <div class="legend" id="chartLegend"></div>
-    </div>
-    <div class="card" id="reviewCard">
-      <div class="card-title rv-head">每週回顧
-        <span class="rv-nav"><button class="icon-btn sm" id="rvPrev" aria-label="前一週"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <span id="rvLabel"></span>
-        <button class="icon-btn sm" id="rvNext" aria-label="後一週"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
-      <div id="rvBody"></div>
-    </div>
-    <div class="card chart">
-      <div class="card-title">進步圖 <small class="sub">近 90 天</small></div>
-      <div class="chips sm" id="progSeg"></div>
-      <div id="progChart"></div>
-      <div class="hint" id="progHint"></div>
     </div>
     <div class="card">
       <div class="card-title">本週進度（近 7 天）</div>
@@ -161,7 +135,7 @@
       <div id="situpStats"></div>
     </div>
     <div class="card">
-      <div class="card-title">運動項目</div>
+      <div class="card-title">部位</div>
       <div id="typeStats"></div>
     </div>
   </section>
@@ -171,19 +145,14 @@
     <h2 class="page-title">訓練指南</h2>
 
     <details class="card g" open>
-      <summary><h3>🧭 人生目標：終身訓練</h3></summary>
+      <summary><h3>🧭 長期訓練原則</h3></summary>
       <ul>
-        <li><b>肌力和心肺都要有</b>：大型研究發現，心肺耐力和肌力都高的人，全死因死亡風險約只有兩者都低者的一半，兩者兼顧最有效</li>
-        <li>最大攝氧量（心肺耐力）每提升 1 MET，死亡風險約降低 11–17%；強度課會輪流安排<b>節奏跑和 4×4 分鐘間歇</b></li>
         <li><b>持續 &gt; 完美</b>：不受傷、能一直練下去，比任何一次練很猛都重要</li>
-        <li><b>每 4 週 1 週減量</b>：量減半、頻率不變，讓身體吸收訓練（App 會自動安排）</li>
-        <li><b>睡 7–9 小時</b>：睡 6 小時以下，肌力與耐力表現都會下降；記錄睡眠後，App 會自動減量</li>
         <li><b>漸進超負荷</b>：狀態好時多 1 組或加一點重量；狀態差時減量，長期仍往上走</li>
-        <li>馬拉松有比賽時，設定日期：賽前 3 週自動減量、賽後 1 週恢復</li>
+        <li><b>每 4 週 1 週減量</b>：量減半、頻率不變，讓身體吸收訓練（App 會自動安排）</li>
+        <li><b>睡 7–9 小時</b>：睡 6 小時以下，肌力表現會下降；記錄睡眠後，App 會自動減量</li>
       </ul>
       <div class="src">來源：
-        <a href="https://link.springer.com/article/10.1007/s10654-018-0384-x">UK Biobank：心肺耐力＋握力與死亡率</a>、
-        <a href="https://keyserfaty.github.io/aging-synthesis/interventions/zone2-vo2max.html">最大攝氧量與死亡率整理</a>、
         <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10948666">減量週調查（每 4–6 週）</a>、
         <a href="https://www.frontiersin.org/articles/10.3389/fspor.2022.1073223">減量實務建議</a>、
         <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9584849/">Craven 2022 睡眠不足與表現</a></div>
@@ -193,41 +162,41 @@
       <summary><h3>📈 今天的狀態怎麼影響明天</h3></summary>
       <ul>
         <li><b>良好</b>：照計畫；精神很好、睡 7 小時以上、沒痠痛 → 主項可多 1 組或加重</li>
-        <li><b>普通</b>（睡 6 小時以下、心跳比平常高 7 下以上、多處痠痛、這週常覺得累）→ 重訓少 1–2 組、強度跑改輕鬆跑、長跑不加長、不做測驗</li>
-        <li><b>偏低</b>（很累、睡不到 5 小時、心跳比平常高 10 下以上）→ 恢復日：散步＋伸展</li>
+        <li><b>普通</b>（睡 6 小時以下、心跳比平常高 7 下以上、多處痠痛、這週常覺得累）→ 每個動作少 1 組、不做測驗</li>
+        <li><b>偏低</b>（很累、睡不到 5 小時、心跳比平常高 10 下以上）→ 休息恢復日</li>
         <li>不舒服 → 休息；痠痛的部位一定避開</li>
         <li>早上記錄睡眠和心跳後，「今天的建議」也會即時更新</li>
       </ul>
       <div class="src">來源：
-        <a href="https://pubmed.ncbi.nlm.nih.gov/36472094/">睡眠不足與耐力表現統合分析</a>、
+        <a href="https://pubmed.ncbi.nlm.nih.gov/36472094/">睡眠不足與運動表現統合分析</a>、
         <a href="https://pubmed.ncbi.nlm.nih.gov/34489178/">依心率變異度調整訓練的統合分析</a>（安靜心跳是簡化的參考指標，證據有限）</div>
     </details>
 
     <details class="card g">
-      <summary><h3>🗓️ 一週範例（6 天）</h3></summary>
+      <summary><h3>🗓️ 一週範例（5 天）</h3></summary>
       <div class="week-tpl">
-        <b>一</b><span>胸＋肩 ＋ 腹肌</span>
-        <b>二</b><span>節奏跑或 4×4 間歇（強度課，每週輪替）</span>
-        <b>三</b><span>背＋後肩（含引體向上）＋ 輕鬆跑（間隔 6 小時）</span>
-        <b>四</b><span>腿部重訓 ＋ 腹肌</span>
-        <b>五</b><span>胸＋肩 ＋ 引體向上 ＋ 輕鬆跑</span>
-        <b>六</b><span>長距離跑</span>
-        <b>日</b><span>休息或散步＋伸展</span>
+        <b>一</b><span>胸 ＋ 肩 ＋ 腹肌</span>
+        <b>二</b><span>背（含引體向上）＋ 臂</span>
+        <b>三</b><span>腿 ＋ 腹肌</span>
+        <b>四</b><span>胸 ＋ 肩</span>
+        <b>五</b><span>背（含引體向上）＋ 腹肌</span>
+        <b>六</b><span>休息</span>
+        <b>日</b><span>休息</span>
       </div>
-      <div class="hint">實際建議會依你的紀錄、痠痛與疲勞即時調整，不一定照這個順序。</div>
+      <div class="hint">每週胸、背、肩各 2 次，臂、腿各 1 次，腹肌 3 次；每天最多 1 個大肌群（胸、背、腿）＋ 1 個小肌群（肩、臂）。實際建議會依紀錄、痠痛與疲勞即時調整。</div>
     </details>
 
     <details class="card g">
       <summary><h3>🦾 大胸肌、寬肩</h3></summary>
       <ul>
         <li>每個肌群每週約 <b>10–20 組</b>，分 <b>2 次</b>練，效果比 1 次好</li>
-        <li>上胸：上斜約 <b>30°</b> 最好；超過 45° 會變成主要練到前肩</li>
-        <li>肩膀看起來寬，主要靠<b>側三角肌</b> → 側平舉每週約 12–20 組（胸肩日、背日都做）</li>
-        <li>背與後三角（划船、臉拉）讓肩膀更有寬度，也能避免圓肩</li>
-        <li><b>三頭肌</b>：用<b>過頭繩索三頭伸展</b>（手臂舉過頭），同一人比較時三頭肌成長約比下壓多 4 成（單一小型研究）</li>
-        <li><b>二頭肌</b>：胸肩日做上斜啞鈴彎舉、背日做啞鈴彎舉（各 4 組），每週各 2 次，直接訓練約 16 組；引體向上、划船等拉的動作也會練到二頭</li>
+        <li>上胸臥推：上斜約 <b>30°</b> 最好；超過 45° 會變成主要練到前肩</li>
+        <li>肩膀看起來寬，主要靠<b>側三角肌</b> → 肩部側舉機要做足量</li>
+        <li>背（引體向上、下拉、T槓划船）讓上半身更寬，也能避免圓肩</li>
+        <li><b>三頭肌</b>：手臂舉過頭的伸展動作（例：過頭繩索三頭伸展），同一人比較時三頭肌成長約比下壓多 4 成（單一小型研究）</li>
+        <li><b>二頭肌、三頭肌</b>：臂日直接訓練；胸、肩的推和背的拉也都會練到手臂</li>
         <li>每組做到剩 1–3 下就做不動（記為「吃力」），並逐週加重量或次數</li>
-        <li><b>組間休息</b>：大重量複合動作（臥推、深蹲）2–3 分、其他複合動作 90–120 秒、單關節動作（側平舉、飛鳥）60–90 秒、腹肌 45–60 秒；休息超過 60 秒較有利增肌</li>
+        <li><b>組間休息</b>：大重量複合動作（臥推、深蹲）2–3 分、其他複合動作 90–120 秒、單關節動作（側舉、飛鳥夾胸）60–90 秒、腹肌 45–60 秒；休息超過 60 秒較有利增肌</li>
         <li>重訓紀錄會自動帶入上次的重量與次數；上次每組都做完且次數達上限，下次自動加重</li>
       </ul>
       <div class="src">來源：
@@ -242,7 +211,7 @@
     <details class="card g">
       <summary><h3>🙌 引體向上 20 下</h3></summary>
       <ul>
-        <li>每週練 <b>3 次</b>（背日 2 次＋1 次專項），間隔 48 小時</li>
+        <li>排在<b>背日</b>先練，每週 <b>2 次</b>，間隔 48 小時</li>
         <li>主要靠<b>多組、不力竭</b>累積總次數：每組約最大次數的 50–70%，休息 90–120 秒</li>
         <li>一下都拉不起來：先練<b>離心引體</b>（跳上槓，5 秒慢慢放下），比彈力帶輔助更有效</li>
         <li>能拉 12 下以上：加入<b>負重引體向上</b> 4×5，練出力量餘裕，次數會更快上去</li>
@@ -279,9 +248,8 @@
         <li>腹肌要像其他肌肉一樣<b>負重、漸進</b>：懸吊抬腿、健腹輪、繩索捲腹</li>
         <li>每週約 <b>3 次</b>，間隔 48 小時</li>
         <li>要「看得到」主要看體脂：男性約 <b>10–12%</b> 才會清楚，飲食比練腹更關鍵</li>
-        <li>減脂時蛋白質每天約 <b>1.6 g／公斤體重</b>以上，保住胸肩的肌肉；熱量小幅赤字即可，太大會影響跑步與恢復</li>
-        <li>蛋白質分 <b>4 餐</b>、每餐約 0.4 g／公斤；在「今天」頁填體重會自動算出每天的目標</li>
-        <li>看進度用<b>腰圍＋體重</b>一起看：體重沒降但腰圍變小，通常是脂肪減少、肌肉增加</li>
+        <li>減脂時蛋白質每天約 <b>1.6 g／公斤體重</b>以上，保住胸肩的肌肉；熱量小幅赤字即可，太大會影響訓練與恢復</li>
+        <li>蛋白質分 <b>4 餐</b>、每餐約 0.4 g／公斤</li>
       </ul>
       <div class="src">來源：
         <a href="https://pubmed.ncbi.nlm.nih.gov/28698222/">Morton 2018 蛋白質統合分析</a>、
@@ -290,77 +258,16 @@
         <a href="https://pubmed.ncbi.nlm.nih.gov/16558218/">腹肌動作肌電圖研究</a></div>
     </details>
 
-    <details class="card g">
-      <summary><h3>🏃 馬拉松</h3></summary>
-      <ul>
-        <li><b>80/20 原則</b>：約 80% 跑量是輕鬆配速（能講完整句子），20% 是節奏跑或間歇</li>
-        <li>跑量主要靠<b>增加輕鬆跑</b>來累積</li>
-        <li><b>每週一次長跑</b>（排在週末），以<b>近 30 天最長的一次跑步</b>為基準，每次最多多約 8%：單次比近 30 天最長多 10% 以上，過度使用傷害風險約增加 1.6 倍（每週總跑量增加多少反而看不出關係）；超過 32–35 km 效益遞減</li>
-        <li>比賽前 <b>2–3 週減量</b>：跑量逐步減少約 <b>40–60%</b>，強度與跑步頻率不變（只降強度沒有幫助）；App 會自動把長跑縮到最長一次的 60–75%、重訓組數減半</li>
-        <li><b>配速</b>：在「設定」填目標完賽時間後自動算出：輕鬆跑比馬拉松配速慢 15–25%、長跑慢 10–20%、節奏跑約 15K～半馬配速、4×4 間歇約 5K 配速（用 Riegel 公式從目標時間換算）</li>
-      </ul>
-      <div class="src">來源：
-        <a href="https://runnersconnect.net/sub-3-marathon-training/">11.9 萬名跑者訓練資料分析</a>、
-        <a href="https://www.trainingpeaks.com/blog/marathon-training-plan/">TrainingPeaks 馬拉松課表</a>、
-        <a href="https://www.asics.com/it/en-it/running-advice/why-tapering-is-important-before-race-day/">ASICS 賽前減量</a>、
-        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110">Frandsen 2025 單次跑步距離與受傷（5,205 名跑者）</a>、
-        <a href="https://pubmed.ncbi.nlm.nih.gov/17762369/">Bosquet 2007 減量統合分析</a>、
-        <a href="https://pubmed.ncbi.nlm.nih.gov/37163550/">2023 耐力運動減量統合分析</a>、
-        <a href="https://runningwithrock.com/pfitz-marathon-training-explained/">Pfitzinger 各課表配速</a>、
-        <a href="https://en.wikipedia.org/wiki/Peter_Riegel">Riegel 成績換算公式</a></div>
-    </details>
-
-    <details class="card g">
-      <summary><h3>⚖️ 重訓和跑步怎麼搭</h3></summary>
-      <ul>
-        <li>大部分研究顯示，同時練有氧<b>不太影響增肌</b>；干擾主要在爆發力，以及跑量很大時</li>
-        <li>跑者每週 <b>2–3 次</b>重訓（含大重量 ≥80% 1RM）能改善跑步經濟性</li>
-        <li>同一天要跑步又要重訓：<b>間隔 6 小時以上</b>（例：早上輕鬆跑、晚上重訓）</li>
-        <li>腿部重訓後隔天<b>不排強度跑或長跑</b>；長跑前一天也不練腿</li>
-      </ul>
-      <div class="src">來源：
-        <a href="https://link.springer.com/article/10.1007/s40279-021-01587-7">2022 同時訓練統合分析（43 篇研究）</a>、
-        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9474354">2022 肌纖維層級統合分析</a>、
-        <a href="https://link.springer.com/article/10.1007/s40279-023-01978-y">2024 重訓與跑步經濟性回顧</a>、
-        <a href="https://runnersworldonline.com.au/should-you-be-running-before-or-after-a-strength-workout/">Doma：重訓與跑步間隔</a></div>
-    </details>
     <p class="note-text">以上為一般性原則，不是醫療建議。有傷痛或身體不適請先休息、就醫。</p>
   </section>
 
   <!-- 設定 -->
   <section id="view-settings" class="view">
     <h2 class="page-title">設定</h2>
-    <div class="list-title">運動目標（影響明天建議）</div>
-    <div class="list pad">
-      <div class="chips" id="goalSeg"></div>
-      <div class="hint" id="goalDesc"></div>
-    </div>
-
-    <div class="list-title">每週想運動幾天</div>
+    <div class="list-title">每週想練幾天</div>
     <div class="list pad">
       <div class="seg" id="daysSeg"></div>
-      <div class="hint">達到天數後，建議會偏向休息或輕鬆恢復</div>
-    </div>
-
-    <div class="list-title">馬拉松比賽日期</div>
-    <div class="list pad">
-      <div class="date-row">
-        <input class="field" id="raceDate" type="date" aria-label="馬拉松比賽日期">
-        <button class="text-btn" id="raceClear" hidden>清除</button>
-      </div>
-      <div class="hint" id="raceHint"></div>
-    </div>
-
-    <div class="list-title">馬拉松目標完賽時間</div>
-    <div class="list pad">
-      <div class="ex-row">
-        <input class="field ex-input goal-t" id="goalH" type="number" inputmode="numeric" min="2" max="8" placeholder="4" aria-label="小時">
-        <span class="ex-unit">小時</span>
-        <input class="field ex-input goal-t" id="goalM" type="number" inputmode="numeric" min="0" max="59" placeholder="00" aria-label="分">
-        <span class="ex-unit">分</span>
-        <button class="text-btn" id="goalClear" hidden>清除</button>
-      </div>
-      <div class="hint" id="paceHint"></div>
+      <div class="hint">達到天數後，建議會排休息</div>
     </div>
 
     <div class="list-title">引體向上目標</div>
@@ -414,7 +321,7 @@
     </div>
 
     <p class="note-text">
-      建議是依照你的紀錄（最近的運動量、每個部位休息了幾天、身體狀況、痠痛）用固定規則算出來的，僅供參考。身體不舒服或受傷時請以休息與就醫為優先。
+      建議是依照你的紀錄（最近的訓練量、每個部位休息了幾天、身體狀況、痠痛）用固定規則算出來的，僅供參考。身體不舒服或受傷時請以休息與就醫為優先。
     </p>
     <p class="note-text">
       所有紀錄只存在這支手機上，不會上傳到任何地方。建議偶爾匯出備份，以免刪除 App 時資料遺失。
@@ -454,20 +361,16 @@
   <div class="sheet" role="dialog" aria-labelledby="sheetTitle">
     <div class="sheet-head">
       <button class="text-btn" id="sheetCancel">取消</button>
-      <b id="sheetTitle">新增運動</b>
+      <b id="sheetTitle">新增重訓</b>
       <button class="text-btn strong" id="sheetSave">儲存</button>
     </div>
-    <div class="card-title">項目</div>
+    <div class="card-title">部位</div>
     <div class="types" id="typeGrid"></div>
     <div class="card-title">時間</div>
     <div class="ex-row">
       <input class="field ex-input" id="sMin" type="number" inputmode="numeric" min="1" max="600" placeholder="0">
       <span class="ex-unit">分鐘</span>
       <div class="chips ex-quick" id="minQuick"></div>
-    </div>
-    <div class="ex-row km-row" id="kmRow" hidden>
-      <input class="field ex-input" id="sKm" type="number" inputmode="decimal" min="0" max="300" step="0.1" placeholder="0">
-      <span class="ex-unit">公里（選填，會算配速與每週跑量）</span>
     </div>
     <div id="exBox" hidden>
       <div class="card-title">動作 <span class="ex-tip">點組數打勾 · 重量與次數自動帶入上次</span></div>

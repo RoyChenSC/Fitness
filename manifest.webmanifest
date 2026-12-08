@@ -1,7 +1,7 @@
 {
   "name": "運動日記",
   "short_name": "運動",
-  "description": "記錄每天的運動，並建議明天做什麼",
+  "description": "記錄每天的重訓，並建議明天練什麼",
   "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",
